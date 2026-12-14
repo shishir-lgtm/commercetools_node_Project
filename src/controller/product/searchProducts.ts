@@ -6,7 +6,7 @@ import type {
   SearchFullTextExpression,
 } from "@commercetools/platform-sdk";
 
-import { apiRoot } from "../client.js";
+import { apiRoot } from "../../client.js";
 
 export async function searchProducts(
   req: Request<{}, {}, ProductSearchRequest>,

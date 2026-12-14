@@ -1,7 +1,8 @@
 import { pinoHttp } from "pino-http";
+import type { NextFunction, Request, Response } from "express";
 import logger from "../utility/logger.js";
 
-const loggerMiddleware = pinoHttp({
+const pinoMiddleware = pinoHttp({
   logger,
 
   customLogLevel: (req, res, err) => {
@@ -10,5 +11,14 @@ const loggerMiddleware = pinoHttp({
     return "info";
   },
 });
+
+// pino-http logs the response when it finishes. Emit a separate entry as soon
+// as the request arrives so both sides of the exchange are visible.
+const loggerMiddleware = (req: Request, res: Response, next: NextFunction): void => {
+  pinoMiddleware(req, res, () => {
+    req.log.info("Incoming request");
+    next();
+  });
+};
 
 export default loggerMiddleware;

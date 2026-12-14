@@ -2,8 +2,8 @@
 import type { Request, Response } from "express";
 import type { ProductTypeDraft } from "@commercetools/platform-sdk";
 
-import { apiRoot } from "../client.js";
-import type {CreateProductTypeRequest} from "../types/ProductsType.js"
+import { apiRoot } from "../../client.js";
+import type { CreateProductTypeRequest } from "../../types/ProductsType.js";
 
 export async function createProductType(
   req: Request<{}, {}, CreateProductTypeRequest>,

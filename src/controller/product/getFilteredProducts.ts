@@ -1,5 +1,5 @@
-import {filterProducts} from "../utility/filterProducts.js";
-import { Request, Response } from "express";
+import { filterProducts } from "../../utility/filterProducts.js";
+import type { Request, Response } from "express";
 export async function getFilteredProducts(req: Request, res: Response): Promise<void> {
   try {
     const products = await filterProducts();

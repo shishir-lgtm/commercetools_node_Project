@@ -1,15 +1,19 @@
 import express from "express";
 import productRoutes from "./routes/productRoutes.js";
-import productTypeRoutes from "./routes/product_type.js";
+import productTypeRoutes from "./routes/productTypeRoutes.js";
+import taxCategoryRoutes from "./routes/taxCategoryRoutes.js";
 import loggerMiddleware from "./middleware/loggerMiddleware.js";
+import assignTaxCategoryRoutes from "./routes/assignTaxCategoryRoutes.js";
 const app = express();
 
-// Middleware
-app.use(express.json());
+// Register request logging before parsers so malformed requests are logged too.
 app.use(loggerMiddleware);
+app.use(express.json());
 
 // Routes
 app.use("/api/products", productRoutes);
 app.use("/api/product-types", productTypeRoutes);
+app.use("/api/tax-categories", taxCategoryRoutes);
+app.use("/api/product-tax-category", assignTaxCategoryRoutes);
 
 export default app;
