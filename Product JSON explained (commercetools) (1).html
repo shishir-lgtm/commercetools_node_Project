@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>commercetools product JSON explained</title>
+<meta name="claude:search" content="Interactive explainer for a commercetools product JSON response (blue cotton shirt). Click any field to see what it is, why it exists, when to use it and what to watch for. Also covers fields to update and CRUD prerequisites for frontend developers.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1c2430;--mute:#5d6b7c;--line:#d9dee5;--acc:#1f5eff;--accbg:#e6edff;--warn:#a4560a;--warnbg:#fff3e2;--key:#0b6b5d;--str:#a3361d;--num:#6a3fb5;--bool:#1f5eff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--panel:#1a2029;--ink:#e6ebf2;--mute:#9aa7b8;--line:#2c3541;--acc:#7ea2ff;--accbg:#223056;--warn:#f1b56b;--warnbg:#3a2c18;--key:#5fd1bd;--str:#f0987f;--num:#bda0f2;--bool:#7ea2ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161c;--panel:#1a2029;--ink:#e6ebf2;--mute:#9aa7b8;--line:#2c3541;--acc:#7ea2ff;--accbg:#223056;--warn:#f1b56b;--warnbg:#3a2c18;--key:#5fd1bd;--str:#f0987f;--num:#bda0f2;--bool:#7ea2ff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{max-width:1100px;margin:0 auto;padding:28px 20px 8px}
+h1{font-size:1.6rem;margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);max-width:70ch}
+nav{max-width:1100px;margin:16px auto 0;padding:0 20px;display:flex;gap:6px;flex-wrap:wrap}
+nav button{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+nav button:focus-visible,.ln:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:1100px;margin:14px auto 40px;padding:0 20px}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.code{font:13.5px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+.ln{display:block;padding:0 6px;border-radius:5px;cursor:default;white-space:pre}
+.ln.c{cursor:pointer}.ln.c:hover{background:var(--accbg)}.ln.sel{background:var(--accbg);box-shadow:inset 3px 0 0 var(--acc)}
+.k{color:var(--key)}.s{color:var(--str)}.n{color:var(--num)}.b{color:var(--bool)}
+.det{position:sticky;top:12px}
+.det h2{margin:0 0 2px;font-size:1.15rem;font-family:ui-monospace,Menlo,Consolas,monospace}
+.tag{display:inline-block;font-size:.8rem;color:var(--mute);margin-bottom:10px}
+.det dt{font-weight:650;margin-top:10px}.det dd{margin:2px 0 0;color:var(--ink)}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 10px;margin-top:12px;font-size:.93rem}
+.hint{color:var(--mute);font-size:.9rem;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tw{overflow-x:auto}
+code{font:.88em ui-monospace,Menlo,Consolas,monospace;background:var(--accbg);padding:1px 5px;border-radius:4px}
+details{border:1px solid var(--line);background:var(--panel);border-radius:10px;margin-bottom:10px;padding:2px 14px}
+summary{cursor:pointer;font-weight:650;padding:12px 0}
+details h3{font-size:.95rem;margin:10px 0 4px}
+details ul{margin:0 0 10px;padding-left:20px}
+@media(prefers-reduced-motion:no-preference){.det{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Product JSON explained</h1>
+<p>A commercetools product response for a frontend developer. Click any field in the JSON to see what it is, why it exists, when to use it and what to watch for.</p>
+</header>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="t1">Explore fields</button>
+<button role="tab" aria-selected="false" data-t="t2">What to update</button>
+<button role="tab" aria-selected="false" data-t="t3">CRUD checklist</button>
+</nav>
+<main>
+<section class="tab on" id="t1">
+<p class="hint">Highlighted lines are clickable. Details appear on the right (below on mobile).</p>
+<div class="grid">
+<div class="box"><div class="code" id="tree"></div></div>
+<div class="box det" id="det" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="tab" id="t2">
+<div class="box">
+<p class="hint">Fields you usually change, and the update action that changes them. All updates are <code>POST</code> with <code>{ version, actions: [...] }</code>.</p>
+<div class="tw"><table>
+<thead><tr><th>Field</th><th>Update action</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>version</code></td><td>sent with every request</td><td>Not changed by you. Send the latest value, the response returns a new one.</td></tr>
+<tr><td><code>name</code></td><td><code>changeName</code></td><td>Whole localized object; include every locale you want to keep.</td></tr>
+<tr><td><code>key</code></td><td><code>setKey</code></td><td>Must be unique. Changing it breaks anything referencing the old key.</td></tr>
+<tr><td><code>sku</code></td><td><code>setSku</code></td><td>Needs <code>variantId</code>. Carts and inventory use SKU, so change with care.</td></tr>
+<tr><td><code>prices</code></td><td><code>addPrice</code>, <code>changePrice</code>, <code>removePrice</code></td><td>Identify the variant by <code>variantId</code> or <code>sku</code>. <code>changePrice</code> needs the price <code>id</code>.</td></tr>
+<tr><td><code>attributes</code></td><td><code>setAttribute</code></td><td>Needs <code>variantId</code> or <code>sku</code>, attribute <code>name</code> and <code>value</code>. The name must exist in the product type.</td></tr>
+<tr><td><code>images</code></td><td><code>addExternalImage</code>, <code>removeImage</code></td><td>Image needs url and dimensions.</td></tr>
+<tr><td><code>published</code></td><td><code>publish</code>, <code>unpublish</code></td><td>Edits are staged until published.</td></tr>
+</tbody></table></div>
+<div class="warn">Read-only for you: <code>id</code>, price <code>id</code>, <code>fractionDigits</code>, <code>version</code>. Never send <code>success</code> or <code>message</code>; they are not product data.</div>
+</div>
+</section>
+
+<section class="tab" id="t3">
+<details open><summary>Create</summary>
+<h3>Prerequisites</h3><ul>
+<li>A <b>Product Type</b> exists, and every attribute you set (<code>clothing-size</code>...) is defined in it</li>
+<li>API client with <code>manage_products</code></li>
+<li>Unique <code>key</code>, a <code>slug</code> per locale, a <code>name</code></li>
+<li>Currencies you price in are enabled for the project</li>
+<li>Tax category and categories created first, if you assign them</li></ul>
+<h3>Watch out</h3><ul>
+<li>A new product is not live until published</li>
+<li>Duplicate <code>key</code>, <code>slug</code> or <code>sku</code> returns an error</li>
+<li><code>centAmount</code> is an integer: 2500 means 25.00</li></ul></details>
+<details><summary>Read</summary>
+<h3>Prerequisites</h3><ul>
+<li>Storefront: <code>view_published_products</code>. Admin tools: <code>view_products</code></li>
+<li>Know whether you want current (live) or staged data</li></ul>
+<h3>Watch out</h3><ul>
+<li>Use product projections for listings, with country, currency and locale set so the right price and text appear</li>
+<li>Use <code>where</code>, <code>limit</code>, <code>offset</code>, <code>expand</code>; avoid fetching everything</li>
+<li>Cache catalog reads, never cache carts</li>
+<li>Always handle a missing locale and an empty <code>images</code> array</li></ul></details>
+<details><summary>Update</summary>
+<h3>Prerequisites</h3><ul>
+<li>The latest <code>version</code>, fetched just before updating</li>
+<li><code>manage_products</code> scope</li>
+<li>Variant identified by <code>variantId</code> or <code>sku</code>; price <code>id</code> for price changes</li>
+<li>Attribute exists in the product type</li></ul>
+<h3>Watch out</h3><ul>
+<li><b>409 ConcurrentModification</b>: refetch the product, rebuild actions, retry</li>
+<li>Several actions in one request are applied together, all succeed or none</li>
+<li>Changes are staged: call <code>publish</code> (or send publish as the last action) for customers to see them</li>
+<li>Do not overwrite a whole localized <code>name</code> unless you resend every locale</li></ul></details>
+<details><summary>Delete</summary>
+<h3>Prerequisites</h3><ul>
+<li>Product is <b>unpublished</b> first</li>
+<li>Latest <code>version</code> in the query string</li>
+<li><code>manage_products</code> scope</li>
+<li>Confirm nothing else depends on it (categories, shopping lists, your own systems)</li></ul>
+<h3>Watch out</h3><ul>
+<li>Deletion is permanent; for a reversible hide, use <code>unpublish</code></li>
+<li>Existing orders keep their own copy of the line item data</li>
+<li>Remove it from your search index and caches as well</li></ul></details>
+</section>
+</main>
+<script>
+var I={
+"success":["Boolean flag","Tells your code the call worked.","Not a commercetools field: your backend wrapped the response. Check it before reading <code>product</code>.","Never rely on it alone; also check the HTTP status."],
+"message":["String","Human readable result text.","Handy for logs or toasts.","Don't parse it in code. It can change, and it is not product data."],
+"product":["Object","The product itself, in a flattened shape.","Everything you render on a product page comes from here.","The raw API nests data under <code>masterData.current</code> and <code>staged</code>. This JSON is simplified, so confirm your backend's shape."],
+"id":["UUID string","Unique system id of the product, generated by commercetools.","Use it for internal references and API paths like <code>/products/{id}</code>.","Differs between projects. Use <code>key</code> for anything that must move between environments."],
+"key":["String, unique","Your own stable identifier.","Use it for imports, integrations and URLs like <code>/products/key=blue-cotton-shirt</code>.","Must be unique. Changing it breaks anything that refers to the old key."],
+"version":["Integer","Counts every change to the product (optimistic locking).","Send it with every update and delete so you never overwrite someone else's change.","Stale version gives <b>409</b>. Refetch, rebuild actions, retry."],
+"published":["Boolean","Says whether the current data is live for customers.","Use it in admin screens to show Live or Draft. Storefront reads only published data.","Edits stay staged until you publish again."],
+"name":["Localized string object","Product name keyed by locale.","Show it as the title on listings and detail pages.","Pick by locale with fallback: <code>name[locale] ?? name['en-GB']</code>. Updating resends the whole object."],
+"en-GB":["Locale key","Language and region code (BCP 47).","Match it to the shopper's language.","The locale must be enabled in project settings. Others may be missing."],
+"masterVariant":["Object","The main sellable version of the product.","Its sku, price, images and attributes are what you show by default.","Other options live in <code>variants</code> (not in this response). Don't assume only one exists."],
+"variantid":["Integer","Variant number inside this product (master is always 1).","Used in update actions as <code>variantId</code>.","Unique only within one product, not across products."],
+"sku":["String","Stock keeping unit, the unique code of a sellable item.","Use it for add to cart, inventory and order systems.","Cart line items use SKU. Changing it affects stock and orders."],
+"prices":["Array","All prices of this variant (per currency, country, channel, customer group).","Choose the one that matches the shopper's context.","Can be empty or have several. Never use <code>prices[0]</code> blindly."],
+"priceid":["UUID string","Id of this price entry.","Needed for <code>changePrice</code> and <code>removePrice</code>.","Changes when the price is replaced, don't cache it long term."],
+"value":["Money object","The amount and currency of the price.","Contains everything needed to display the price.","Display with <code>Intl.NumberFormat</code>, never raw."],
+"type":["String","Money type, <code>centPrecision</code> for normal currencies.","Tells you how to interpret <code>centAmount</code>.","Some currencies use high precision, so read <code>fractionDigits</code> too."],
+"currencyCode":["ISO 4217 code","Currency of the price (GBP).","Pass it as the cart currency and use it for formatting.","A cart has one currency. Missing price for that currency means it can't be added."],
+"centAmount":["Integer","Amount in the smallest unit.","2500 with 2 fraction digits means 25.00 GBP.","Never store money as decimals. Divide by 10^fractionDigits only for display."],
+"fractionDigits":["Integer","Number of decimals for the currency.","Use it to convert <code>centAmount</code> to a display amount.","Read-only, set by the currency."],
+"images":["Array","Product images (url and dimensions).","Render gallery and thumbnails from it.","Empty here, so show a placeholder instead of a broken image."],
+"attributes":["Array of name / value","Variant details defined by the product type (size, colour, fabric).","Build variant selectors and filters from them.","Names must exist in the product type. Value shapes vary (string, enum, number, localized)."],
+"attrname":["String","Attribute name as defined in the product type.","Use it as the key to find a value or to call <code>setAttribute</code>.","Typos create errors on update. Match the product type exactly."],
+"attrvalue":["Depends on type","The value of that attribute here.","Show it or filter by it.","May be an enum object <code>{key,label}</code> in other products, so check the type before rendering."],
+"assets":["Array","Extra files linked to the variant (manuals, videos, 3D).","Use for downloads or extra media.","Often empty; handle that."]
+};
+var L=[
+[0,0,"{"],[1,"success","success","true","b"],[1,"message","message","\"Price added and product published successfully\"","s"],
+[1,"product","product","{"],
+[2,"id","id","\"f39cf7c1-ea55-40bd-a885-78615080d1e8\"","s"],[2,"key","key","\"blue-cotton-shirt\"","s"],[2,"version","version","4","n"],[2,"published","published","true","b"],
+[2,"name","name","{"],[3,"en-GB","en-GB","\"Blue Cotton Shirt\"","s"],[2,0,"},"],
+[2,"masterVariant","masterVariant","{"],
+[3,"variantid","id","1","n"],[3,"sku","sku","\"BLUE-SHIRT-M\"","s"],
+[3,"prices","prices","["],[4,0,"{"],[5,"priceid","id","\"c7c8e394-dc5a-44a2-9c3a-0a92d05d54a6\"","s"],
+[5,"value","value","{"],[6,"type","type","\"centPrecision\"","s"],[6,"currencyCode","currencyCode","\"GBP\"","s"],[6,"centAmount","centAmount","2500","n"],[6,"fractionDigits","fractionDigits","2","n"],[5,0,"}"],
+[4,0,"}"],[3,0,"],"],
+[3,"images","images","[]","","c"],
+[3,"attributes","attributes","["],[4,0,"{ \"name\": \"clothing-size\", \"value\": \"M\" },"],[4,0,"{ \"name\": \"clothing-color\", \"value\": \"Blue\" },"],[4,0,"{ \"name\": \"clothing-fabric\", \"value\": \"Cotton\" }"],[3,0,"],"],
+[3,"assets","assets","[]"],[2,0,"}"],[1,0,"}"],[0,0,"}"]
+];
+var tree=document.getElementById("tree"),det=document.getElementById("det");
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function show(id){
+ var d=I[id];if(!d)return;
+ det.innerHTML='<h2>'+esc(id==="variantid"||id==="priceid"?"id":id==="attrname"?"name":id==="attrvalue"?"value":id)+'</h2><div class="tag">'+d[0]+'</div><dl><dt>What it is</dt><dd>'+d[1]+'</dd><dt>Why it exists / when to use it</dt><dd>'+d[2]+'</dd></dl><div class="warn"><b>Watch out:</b> '+d[3]+'</div>';
+ [].forEach.call(tree.children,function(e){e.classList.toggle("sel",e.dataset.id===id)});
+}
+L.forEach(function(r){
+ var el=document.createElement("span");el.className="ln";
+ var pad=new Array(r[0]*2+1).join(" ");
+ var html=pad;
+ if(r[1]===0){html+=esc(r[2]);}
+ else{
+  var comma=/^[{\[]$/.test(r[3])||r[3]==="[]"&&r[5]?"":",";
+  html+='<span class="k">"'+esc(r[2])+'"</span>: <span class="'+(r[4]||"")+'">'+esc(r[3])+'</span>'+(/^[{\[]$/.test(r[3])?"":(r[1]==="assets"?"":","));
+  el.className="ln c";el.tabIndex=0;el.dataset.id=r[1];el.setAttribute("role","button");
+  el.onclick=function(){show(r[1])};
+  el.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();show(r[1])}};
+ }
+ el.innerHTML=html;tree.appendChild(el);
+});
+// attribute lines clickable
+[].forEach.call(tree.children,function(e){
+ if(/"name": "clothing/.test(e.textContent)){
+  e.className="ln c";e.tabIndex=0;e.setAttribute("role","button");
+  e.onclick=function(){show("attrname")};
+  e.onkeydown=function(ev){if(ev.key==="Enter"){show("attrvalue")}};
+ }
+});
+det.innerHTML='<div class="tag">Details</div><p>Select a field in the JSON, for example <b>version</b> or <b>centAmount</b>.</p><p class="hint">Attribute rows: click the row for the attribute <i>name</i>; press Enter on a focused row for the <i>value</i>.</p>';
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){
+ document.querySelectorAll("nav button").forEach(function(x){x.setAttribute("aria-selected",x===b)});
+ document.querySelectorAll(".tab").forEach(function(t){t.classList.toggle("on",t.id===b.dataset.t)});
+}});
+</script>
+</body>
+</html>
