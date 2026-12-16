@@ -7,7 +7,6 @@ import {
 } from "../controller/taxCateogry/taxCategoryController.js";
 const router = Router();
 
-// Create Tax Category
 console.log("Tax Category routes loaded");
 router.post("/", (req, res, next) => {
   console.log("POST Tax Category route hit");
