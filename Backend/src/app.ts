@@ -1,4 +1,6 @@
 import express from "express";
+import cors from "cors"
+
 import productRoutes from "./routes/productRoutes.js";
 import productTypeRoutes from "./routes/productTypeRoutes.js";
 import taxCategoryRoutes from "./routes/taxCategoryRoutes.js";
@@ -8,6 +10,12 @@ import productDiscountRoutes from "./routes/productDiscountRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
 const app = express();
 
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true, // Required if you are sending cookies or Authorization headers
+  })
+);
 // Register request logging before parsers so malformed requests are logged too.
 app.use(loggerMiddleware);
 app.use(express.json());

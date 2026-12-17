@@ -1,0 +1,218 @@
+import { ShoppingBag, Trash2, Minus, Plus } from "lucide-react";
+
+import { Button } from "../ui/Button";
+import { Card } from "../ui/Card";
+import { Badge } from "../ui/Badge";
+
+import type { CartData } from "../../types/cart";
+
+interface CartContentProps {
+  cart: CartData;
+}
+
+function formatPrice(amount: number, currency: string) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+  }).format(amount / 100);
+}
+
+function CartContent({ cart }: CartContentProps) {
+  const currency = cart.totalPrice.currencyCode;
+
+  // Discount amount calculated by commercetools
+  const discount = cart.discountOnTotalPrice?.discountedAmount.centAmount ?? 0;
+
+  // Reconstruct original total for display only
+  const originalTotal = cart.totalPrice.centAmount + discount;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="mx-auto max-w-7xl px-6 py-12">
+        <div className="mb-10">
+          <h1 className="text-3xl font-bold">Shopping Cart</h1>
+          <p className="mt-2 text-sm text-gray-500">
+            Review your selected products before checkout.
+          </p>
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-3">
+          {/* Cart Items */}
+          <div className="space-y-5 lg:col-span-2">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold">
+                Your Items ({cart.totalLineItemQuantity ?? 0})
+              </h2>
+
+              <Badge variant="secondary">
+                {cart.lineItems.length} Products
+              </Badge>
+            </div>
+
+            {cart.lineItems.map((item) => {
+              const size = item.variant.attributes.find(
+                (attribute) => attribute.name === "clothing-size",
+              )?.value;
+
+              const color = item.variant.attributes.find(
+                (attribute) => attribute.name === "clothing-color",
+              )?.value;
+
+              const discountedPrice =
+                item.price.discounted?.value.centAmount ??
+                item.price.value.centAmount;
+
+              const image = item.variant.images[0]?.url;
+
+              return (
+                <Card
+                  key={item.id}
+                  className="flex flex-col gap-5 p-4 sm:flex-row"
+                >
+                  {image ? (
+                    <img
+                      src={image}
+                      alt={item.name["en-GB"]}
+                      className="h-40 w-full rounded-lg object-cover sm:w-36"
+                    />
+                  ) : (
+                    <div className="flex h-40 w-full items-center justify-center rounded-lg bg-gray-100 sm:w-36">
+                      <ShoppingBag className="h-10 w-10 text-gray-400" />
+                    </div>
+                  )}
+
+                  <div className="flex flex-1 flex-col justify-between gap-4">
+                    <div>
+                      <h3 className="font-semibold">
+                        {item.name["en-GB"] ?? "Product"}
+                      </h3>
+
+                      <p className="mt-1 text-sm text-gray-500">
+                        SKU: {item.variant.sku ?? "N/A"}
+                      </p>
+
+                      <p className="mt-2 text-sm text-gray-500">
+                        Size: {size ?? "N/A"} | Color: {color ?? "N/A"}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <Button variant="outline" size="icon" disabled>
+                          <Minus className="h-4 w-4" />
+                        </Button>
+
+                        <span>{item.quantity}</span>
+
+                        <Button variant="outline" size="icon" disabled>
+                          <Plus className="h-4 w-4" />
+                        </Button>
+                      </div>
+
+                      <div className="text-right">
+                        <p className="font-bold">
+                          {formatPrice(discountedPrice, currency)}
+                        </p>
+
+                        {item.price.discounted && (
+                          <p className="text-sm text-gray-400 line-through">
+                            {formatPrice(item.price.value.centAmount, currency)}
+                          </p>
+                        )}
+
+                        <p className="mt-1 text-xs text-gray-500">
+                          Line total:{" "}
+                          {formatPrice(item.totalPrice.centAmount, currency)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="self-end text-red-500"
+                    disabled
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </Card>
+              );
+            })}
+
+            <Button
+              variant="outline"
+              onClick={() => window.location.assign("/")}
+            >
+              Continue Shopping
+            </Button>
+          </div>
+
+          {/* Order Summary */}
+          <div>
+            <Card className="sticky top-6 space-y-5 p-6">
+              <h2 className="text-xl font-semibold">Order Summary</h2>
+
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-gray-500">Original Price</span>
+                  <span>{formatPrice(originalTotal, currency)}</span>
+                </div>
+
+                {discount > 0 && (
+                  <div className="flex justify-between text-green-600">
+                    <span>Cart Discount (10%)</span>
+                    <span>-{formatPrice(discount, currency)}</span>
+                  </div>
+                )}
+
+                {cart.taxedPrice && (
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Net Amount</span>
+                      <span>
+                        {formatPrice(
+                          cart.taxedPrice.totalNet.centAmount,
+                          currency,
+                        )}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Included Tax</span>
+                      <span>
+                        {formatPrice(
+                          cart.taxedPrice.totalTax.centAmount,
+                          currency,
+                        )}
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="border-t pt-4">
+                <div className="flex justify-between text-lg font-bold">
+                  <span>Total</span>
+                  <span>
+                    {formatPrice(cart.totalPrice.centAmount, currency)}
+                  </span>
+                </div>
+              </div>
+
+              <Button className="w-full" size="lg" disabled>
+                Proceed to Checkout
+              </Button>
+
+              <p className="text-center text-xs text-gray-500">
+                Taxes are included in the displayed price.
+              </p>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default CartContent;
