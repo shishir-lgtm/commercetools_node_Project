@@ -32,17 +32,23 @@ function CartContent({ cart, onCartUpdate }: CartContentProps) {
 
   const currency = cart.totalPrice.currencyCode;
 
+  // Original subtotal before Product Discounts
   const originalSubtotal = cart.lineItems.reduce(
     (total, item) => total + item.price.value.centAmount * item.quantity,
     0,
   );
 
-  const itemDiscount = cart.lineItems.reduce((total, item) => {
-    const originalLineTotal = item.price.value.centAmount * item.quantity;
+  // Calculate Product Discount separately
+  const productDiscount = cart.lineItems.reduce((total, item) => {
+    const originalPrice = item.price.value.centAmount;
 
-    return total + originalLineTotal - item.totalPrice.centAmount;
+    const discountedPrice =
+      item.price.discounted?.value.centAmount ?? originalPrice;
+
+    return total + (originalPrice - discountedPrice) * item.quantity;
   }, 0);
 
+  // Check whether a discount code is applied
   const appliedDiscount = cart.discountCodes?.find(
     (discount) => discount.state === "MatchesCart",
   );
@@ -132,13 +138,15 @@ function CartContent({ cart, onCartUpdate }: CartContentProps) {
                 (attribute) => attribute.name === "clothing-color",
               )?.value;
 
-              const discountedPrice =
+              // Final unit price: Cart Discount first, then Product Discount
+              const finalUnitPrice =
                 item.discountedPrice?.value.centAmount ??
                 item.price.discounted?.value.centAmount ??
                 item.price.value.centAmount;
 
-              const hasItemDiscount =
-                discountedPrice < item.price.value.centAmount;
+              const originalUnitPrice = item.price.value.centAmount;
+
+              const hasItemDiscount = finalUnitPrice < originalUnitPrice;
 
               const image = item.variant.images[0]?.url;
 
@@ -150,7 +158,7 @@ function CartContent({ cart, onCartUpdate }: CartContentProps) {
                   {image ? (
                     <img
                       src={image}
-                      alt={item.name["en-GB"]}
+                      alt={item.name["en-GB"] ?? "Product"}
                       className="h-40 w-full rounded-lg object-cover sm:w-36"
                     />
                   ) : (
@@ -189,12 +197,12 @@ function CartContent({ cart, onCartUpdate }: CartContentProps) {
 
                       <div className="text-right">
                         <p className="font-bold">
-                          {formatPrice(discountedPrice, currency)}
+                          {formatPrice(finalUnitPrice, currency)}
                         </p>
 
                         {hasItemDiscount && (
                           <p className="text-sm text-gray-400 line-through">
-                            {formatPrice(item.price.value.centAmount, currency)}
+                            {formatPrice(originalUnitPrice, currency)}
                           </p>
                         )}
 
@@ -280,16 +288,17 @@ function CartContent({ cart, onCartUpdate }: CartContentProps) {
 
               <div className="border-t" />
 
+              {/* Price Breakdown */}
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-gray-500">Original Price</span>
                   <span>{formatPrice(originalSubtotal, currency)}</span>
                 </div>
 
-                {itemDiscount > 0 && (
+                {productDiscount > 0 && (
                   <div className="flex justify-between text-green-600">
-                    <span>Item Discount</span>
-                    <span>-{formatPrice(itemDiscount, currency)}</span>
+                    <span>Product Discount</span>
+                    <span>-{formatPrice(productDiscount, currency)}</span>
                   </div>
                 )}
 
