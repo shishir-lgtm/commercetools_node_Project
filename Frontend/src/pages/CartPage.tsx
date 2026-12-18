@@ -13,6 +13,7 @@ function Cart() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
+  // Fetch Cart from backend
   async function loadCart() {
     try {
       setError("");
@@ -20,7 +21,7 @@ function Cart() {
       const response = await fetchCart(cartId);
 
       if (!response.success) {
-        throw new Error("Unable to fetch Cart");
+        throw new Error(response.message || "Unable to fetch Cart");
       }
 
       setCart(response.cart);
@@ -29,6 +30,7 @@ function Cart() {
     }
   }
 
+  // Initial Cart loading
   useEffect(() => {
     async function initializeCart() {
       try {
@@ -41,6 +43,7 @@ function Cart() {
     initializeCart();
   }, []);
 
+  // Recalculate Cart
   async function handleRecalculateCart() {
     try {
       setRefreshing(true);
@@ -49,7 +52,7 @@ function Cart() {
       const response = await recalculateCart(cartId);
 
       if (!response.success) {
-        throw new Error("Cart recalculation failed");
+        throw new Error(response.message || "Cart recalculation failed");
       }
 
       setCart(response.cart);
@@ -62,9 +65,10 @@ function Cart() {
     }
   }
 
-  // Receives the updated Cart after applying a discount code
+  // Receive updated Cart after applying or removing a discount code
   function handleCartUpdate(updatedCart: CartData) {
     setCart(updatedCart);
+    setError("");
   }
 
   if (loading) {

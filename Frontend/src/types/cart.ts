@@ -29,21 +29,31 @@ export interface CartLineItem {
     id: number;
     sku?: string;
     attributes: CartAttribute[];
-    images: { url: string }[];
+    images: {
+      url: string;
+    }[];
   };
 
+  // Original price and Product Discount
   price: {
+    id?: string;
     value: CartPrice;
     discounted?: {
       value: CartPrice;
+      discount?: {
+        typeId: string;
+        id: string;
+      };
     };
   };
 
+  // Cart Discount applied to this line item
   discountedPrice?: {
     value: CartPrice;
     includedDiscounts: CartDiscount[];
   };
 
+  // Discount allocation for specific quantities
   discountedPricePerQuantity?: {
     quantity: number;
     discountedPrice: {
@@ -55,25 +65,35 @@ export interface CartLineItem {
   totalPrice: CartPrice;
 }
 
+export interface CartDiscountCode {
+  discountCode: {
+    typeId: string;
+    id: string;
+    obj?: {
+      id: string;
+      code: string;
+      key: string;
+      isActive: boolean;
+    };
+  };
+  state: string;
+}
+
+export interface CartTaxedPrice {
+  totalNet: CartPrice;
+  totalGross: CartPrice;
+  totalTax: CartPrice;
+}
+
 export interface CartData {
   id: string;
   version: number;
   lineItems: CartLineItem[];
   totalPrice: CartPrice;
 
-  discountCodes?: {
-    discountCode: {
-      typeId: string;
-      id: string;
-    };
-    state: string;
-  }[];
+  discountCodes?: CartDiscountCode[];
 
-  taxedPrice?: {
-    totalNet: CartPrice;
-    totalGross: CartPrice;
-    totalTax: CartPrice;
-  };
+  taxedPrice?: CartTaxedPrice;
 
   totalLineItemQuantity?: number;
 

@@ -38,22 +38,53 @@ function CartContent({ cart, onCartUpdate }: CartContentProps) {
     0,
   );
 
-  // Calculate Product Discount separately
+  // Product Discount savings
   const productDiscount = cart.lineItems.reduce((total, item) => {
     const originalPrice = item.price.value.centAmount;
-
     const discountedPrice =
       item.price.discounted?.value.centAmount ?? originalPrice;
 
     return total + (originalPrice - discountedPrice) * item.quantity;
   }, 0);
 
-  // Check whether a discount code is applied
+  // Find the applied discount code
   const appliedDiscount = cart.discountCodes?.find(
     (discount) => discount.state === "MatchesCart",
   );
 
   const hasAppliedCode = Boolean(appliedDiscount);
+
+  // Read the actual code from the expanded Discount Code reference
+  const appliedCode = appliedDiscount?.discountCode.obj?.code;
+
+  // Identify BOGO promotion
+  const isBogoApplied = appliedCode === "BOG01";
+
+  // Calculate BOGO savings.
+  // Assumes BOGO is the only Cart Discount affecting these line items.
+  const bogoSavings = isBogoApplied
+    ? cart.lineItems.reduce((total, item) => {
+        const priceAfterProductDiscount =
+          item.price.discounted?.value.centAmount ??
+          item.price.value.centAmount;
+
+        const priceAfterCartDiscount =
+          item.discountedPrice?.value.centAmount ?? priceAfterProductDiscount;
+
+        return (
+          total +
+          (priceAfterProductDiscount - priceAfterCartDiscount) * item.quantity
+        );
+      }, 0)
+    : 0;
+
+  // Other Cart Discount (not BOGO)
+  const otherCartDiscount =
+    !isBogoApplied &&
+    cart.discountOnTotalPrice &&
+    cart.discountOnTotalPrice.discountedAmount.centAmount > 0
+      ? cart.discountOnTotalPrice.discountedAmount.centAmount
+      : 0;
 
   async function handleApplyDiscount() {
     if (!discountCode.trim()) {
@@ -138,14 +169,13 @@ function CartContent({ cart, onCartUpdate }: CartContentProps) {
                 (attribute) => attribute.name === "clothing-color",
               )?.value;
 
-              // Final unit price: Cart Discount first, then Product Discount
+              // Final unit price: Cart Discount first, Product Discount second
               const finalUnitPrice =
                 item.discountedPrice?.value.centAmount ??
                 item.price.discounted?.value.centAmount ??
                 item.price.value.centAmount;
 
               const originalUnitPrice = item.price.value.centAmount;
-
               const hasItemDiscount = finalUnitPrice < originalUnitPrice;
 
               const image = item.variant.images[0]?.url;
@@ -180,6 +210,13 @@ function CartContent({ cart, onCartUpdate }: CartContentProps) {
                       <p className="mt-2 text-sm text-gray-500">
                         Size: {size ?? "N/A"} | Color: {color ?? "N/A"}
                       </p>
+
+                      {isBogoApplied &&
+                        item.productKey === "blue-cotton-shirt" && (
+                          <Badge variant="secondary" className="mt-2">
+                            Buy 1 Get 1 Free promotion
+                          </Badge>
+                        )}
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -247,7 +284,17 @@ function CartContent({ cart, onCartUpdate }: CartContentProps) {
                   <div className="flex items-center justify-between rounded-md border border-green-200 bg-green-50 p-3">
                     <div className="flex items-center gap-2 text-sm text-green-700">
                       <Tag className="h-4 w-4" />
-                      Discount code applied
+                      <div>
+                        <p className="font-medium">
+                          {isBogoApplied
+                            ? "Buy 1 Get 1 Free"
+                            : "Discount code applied"}
+                        </p>
+
+                        <p className="text-xs">
+                          Code: {appliedCode ?? "Applied"}
+                        </p>
+                      </div>
                     </div>
 
                     <Button
@@ -286,6 +333,25 @@ function CartContent({ cart, onCartUpdate }: CartContentProps) {
                 )}
               </div>
 
+              {/* BOGO Promotion Details */}
+              {isBogoApplied && bogoSavings > 0 && (
+                <div className="rounded-lg border border-green-200 bg-green-50 p-4">
+                  <div className="flex items-center gap-2 text-green-700">
+                    <Tag className="h-4 w-4" />
+                    <p className="font-semibold">Buy 1 Get 1 Free</p>
+                  </div>
+
+                  <p className="mt-1 text-xs text-green-700">
+                    Your BOGO promotion has been applied successfully.
+                  </p>
+
+                  <div className="mt-3 flex justify-between text-sm font-medium text-green-700">
+                    <span>BOGO savings</span>
+                    <span>-{formatPrice(bogoSavings, currency)}</span>
+                  </div>
+                </div>
+              )}
+
               <div className="border-t" />
 
               {/* Price Breakdown */}
@@ -302,19 +368,19 @@ function CartContent({ cart, onCartUpdate }: CartContentProps) {
                   </div>
                 )}
 
-                {cart.discountOnTotalPrice &&
-                  cart.discountOnTotalPrice.discountedAmount.centAmount > 0 && (
-                    <div className="flex justify-between text-green-600">
-                      <span>Cart Discount</span>
-                      <span>
-                        -
-                        {formatPrice(
-                          cart.discountOnTotalPrice.discountedAmount.centAmount,
-                          currency,
-                        )}
-                      </span>
-                    </div>
-                  )}
+                {bogoSavings > 0 && (
+                  <div className="flex justify-between text-green-600">
+                    <span>BOGO Discount</span>
+                    <span>-{formatPrice(bogoSavings, currency)}</span>
+                  </div>
+                )}
+
+                {otherCartDiscount > 0 && (
+                  <div className="flex justify-between text-green-600">
+                    <span>Cart Discount</span>
+                    <span>-{formatPrice(otherCartDiscount, currency)}</span>
+                  </div>
+                )}
 
                 {cart.taxedPrice && (
                   <>

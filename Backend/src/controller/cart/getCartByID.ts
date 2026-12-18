@@ -1,5 +1,7 @@
+
 import { Request, Response } from "express";
 import { apiRoot } from "../../client.js";
+
 export async function getCartById(
   req: Request<{ id: string }>,
   res: Response
@@ -10,7 +12,11 @@ export async function getCartById(
     const response = await apiRoot
       .carts()
       .withId({ ID: id })
-      .get()
+      .get({
+        queryArgs: {
+          expand: ["discountCodes[*].discountCode"],
+        },
+      })
       .execute();
 
     res.status(200).json({

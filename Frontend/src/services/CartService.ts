@@ -1,80 +1,104 @@
+
+import type {  CartResponse } from "../types/cart";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
+// Reusable API response handler
+async function handleCartResponse(response: Response): Promise<CartResponse> {
+  const data = await response.json();
 
-export async function recalculateCart(cartId: string) {
+  if (!response.ok || !data.success) {
+    throw new Error(
+      data.message || data.error || `Cart request failed: ${response.status}`,
+    );
+  }
+
+  return data as CartResponse;
+}
+
+// Recalculate Cart
+export async function recalculateCart(
+  cartId: string,
+): Promise<CartResponse> {
   try {
     const response = await fetch(
       `${API_BASE_URL}/carts/${cartId}/recalculate`,
       {
         method: "POST",
-      }
+      },
     );
 
-    if (!response.ok) {
-      throw new Error(`Cart recalculation failed: ${response.status}`);
-    }
-
-    return await response.json();
-
+    return await handleCartResponse(response);
   } catch (error) {
     console.error("Error recalculating Cart:", error);
     throw error;
   }
 }
 
-export async function fetchCart(cartId:string){
-    try {
-        const res= await fetch(`${API_BASE_URL}/carts/${cartId}`)
-        if(!res.ok){
-        throw new Error(`Failed to fetch cart: ${res.status}`);
-        }
-        return await res.json()
-    } catch (error) {
-        console.error("Error fetching cart:", error);
-        throw error;
+// Fetch Cart
+
+export async function fetchCart(
+  cartId: string,
+): Promise<CartResponse> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/carts/${cartId}`);
+
+    const data: CartResponse = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.message || "Failed to fetch Cart",
+      );
     }
-}
-export async function applyDiscountCode(cartId: string, code: string) {
-  const response = await fetch(
-    `${API_BASE_URL}/carts/${cartId}/discount-codes`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ code }),
-    },
-  );
 
-  const data = await response.json();
-
-  if (!response.ok || !data.success) {
-    throw new Error(
-      data.message || data.error || "Failed to apply discount code",
-    );
+    return data;
+  } catch (error) {
+    console.error("Error fetching Cart:", error);
+    throw error;
   }
-
-  return data;
 }
 
+
+// Apply Discount Code (BOGO, percentage, fixed amount, etc.)
+export async function applyDiscountCode(
+  cartId: string,
+  code: string,
+): Promise<CartResponse> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/carts/${cartId}/discount-codes`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ code }),
+      },
+    );
+
+    return await handleCartResponse(response);
+  } catch (error) {
+    console.error("Error applying discount code:", error);
+    throw error;
+  }
+}
+
+// Remove Discount Code
 export async function removeDiscountCode(
   cartId: string,
   discountCodeId: string,
-) {
-  const response = await fetch(
-    `${API_BASE_URL}/carts/${cartId}/discount-codes/${discountCodeId}`,
-    {
-      method: "DELETE",
-    },
-  );
-
-  const data = await response.json();
-
-  if (!response.ok || !data.success) {
-    throw new Error(
-      data.message || data.error || "Failed to remove discount code",
+): Promise<CartResponse> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/carts/${cartId}/discount-codes/${discountCodeId}`,
+      {
+        method: "DELETE",
+      },
     );
-  }
 
-  return data;
+    return await handleCartResponse(response);
+  } catch (error) {
+    console.error("Error removing discount code:", error);
+    throw error;
+  }
 }
