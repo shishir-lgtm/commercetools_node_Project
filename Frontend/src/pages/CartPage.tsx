@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
+
 import { fetchCart, recalculateCart } from "../services/CartService";
-import CartContent from "./../components/cart/ShowCart";
+
+import CartContent from "../components/cart/ShowCart";
 import type { CartData } from "../types/cart";
+
 const cartId = "4a16e909-2d73-41e2-823f-77a16b0c7099";
 
 function Cart() {
@@ -12,6 +15,8 @@ function Cart() {
 
   async function loadCart() {
     try {
+      setError("");
+
       const response = await fetchCart(cartId);
 
       if (!response.success) {
@@ -47,7 +52,6 @@ function Cart() {
         throw new Error("Cart recalculation failed");
       }
 
-      // Use the updated Cart returned by commercetools
       setCart(response.cart);
     } catch (error) {
       setError(
@@ -58,11 +62,22 @@ function Cart() {
     }
   }
 
-  if (loading) return <p>Loading Cart...</p>;
+  // Receives the updated Cart after applying a discount code
+  function handleCartUpdate(updatedCart: CartData) {
+    setCart(updatedCart);
+  }
 
-  if (error && !cart) return <p>{error}</p>;
+  if (loading) {
+    return <p>Loading Cart...</p>;
+  }
 
-  if (!cart) return <p>Cart not found.</p>;
+  if (error && !cart) {
+    return <p className="p-6 text-red-500">{error}</p>;
+  }
+
+  if (!cart) {
+    return <p>Cart not found.</p>;
+  }
 
   return (
     <div>
@@ -80,7 +95,7 @@ function Cart() {
 
       {error && <p className="px-6 text-red-500">{error}</p>}
 
-      <CartContent cart={cart} />
+      <CartContent cart={cart} onCartUpdate={handleCartUpdate} />
     </div>
   );
 }

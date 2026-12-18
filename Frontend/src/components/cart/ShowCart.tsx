@@ -1,13 +1,20 @@
-import { ShoppingBag, Trash2, Minus, Plus } from "lucide-react";
+import { useState } from "react";
+import { ShoppingBag, Trash2, Minus, Plus, Tag, X } from "lucide-react";
 
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
 import { Badge } from "../ui/Badge";
 
+import {
+  applyDiscountCode,
+  removeDiscountCode,
+} from "../../services/CartService";
+
 import type { CartData } from "../../types/cart";
 
 interface CartContentProps {
   cart: CartData;
+  onCartUpdate: (updatedCart: CartData) => void;
 }
 
 function formatPrice(amount: number, currency: string) {
@@ -17,14 +24,81 @@ function formatPrice(amount: number, currency: string) {
   }).format(amount / 100);
 }
 
-function CartContent({ cart }: CartContentProps) {
+function CartContent({ cart, onCartUpdate }: CartContentProps) {
+  const [discountCode, setDiscountCode] = useState("");
+  const [isApplying, setIsApplying] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const [discountError, setDiscountError] = useState("");
+
   const currency = cart.totalPrice.currencyCode;
 
-  // Discount amount calculated by commercetools
-  const discount = cart.discountOnTotalPrice?.discountedAmount.centAmount ?? 0;
+  const originalSubtotal = cart.lineItems.reduce(
+    (total, item) => total + item.price.value.centAmount * item.quantity,
+    0,
+  );
 
-  // Reconstruct original total for display only
-  const originalTotal = cart.totalPrice.centAmount + discount;
+  const itemDiscount = cart.lineItems.reduce((total, item) => {
+    const originalLineTotal = item.price.value.centAmount * item.quantity;
+
+    return total + originalLineTotal - item.totalPrice.centAmount;
+  }, 0);
+
+  const appliedDiscount = cart.discountCodes?.find(
+    (discount) => discount.state === "MatchesCart",
+  );
+
+  const hasAppliedCode = Boolean(appliedDiscount);
+
+  async function handleApplyDiscount() {
+    if (!discountCode.trim()) {
+      setDiscountError("Please enter a discount code.");
+      return;
+    }
+
+    try {
+      setIsApplying(true);
+      setDiscountError("");
+
+      const response = await applyDiscountCode(cart.id, discountCode.trim());
+
+      onCartUpdate(response.cart);
+      setDiscountCode("");
+    } catch (error) {
+      setDiscountError(
+        error instanceof Error
+          ? error.message
+          : "Unable to apply discount code.",
+      );
+    } finally {
+      setIsApplying(false);
+    }
+  }
+
+  async function handleRemoveDiscount() {
+    if (!appliedDiscount) return;
+
+    try {
+      setIsRemoving(true);
+      setDiscountError("");
+
+      const response = await removeDiscountCode(
+        cart.id,
+        appliedDiscount.discountCode.id,
+      );
+
+      onCartUpdate(response.cart);
+    } catch (error) {
+      setDiscountError(
+        error instanceof Error
+          ? error.message
+          : "Unable to remove discount code.",
+      );
+    } finally {
+      setIsRemoving(false);
+    }
+  }
+
+  const isDiscountActionPending = isApplying || isRemoving;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -59,8 +133,12 @@ function CartContent({ cart }: CartContentProps) {
               )?.value;
 
               const discountedPrice =
+                item.discountedPrice?.value.centAmount ??
                 item.price.discounted?.value.centAmount ??
                 item.price.value.centAmount;
+
+              const hasItemDiscount =
+                discountedPrice < item.price.value.centAmount;
 
               const image = item.variant.images[0]?.url;
 
@@ -114,7 +192,7 @@ function CartContent({ cart }: CartContentProps) {
                           {formatPrice(discountedPrice, currency)}
                         </p>
 
-                        {item.price.discounted && (
+                        {hasItemDiscount && (
                           <p className="text-sm text-gray-400 line-through">
                             {formatPrice(item.price.value.centAmount, currency)}
                           </p>
@@ -153,18 +231,81 @@ function CartContent({ cart }: CartContentProps) {
             <Card className="sticky top-6 space-y-5 p-6">
               <h2 className="text-xl font-semibold">Order Summary</h2>
 
+              {/* Discount Code */}
+              <div className="space-y-3">
+                <label className="text-sm font-medium">Discount code</label>
+
+                {hasAppliedCode ? (
+                  <div className="flex items-center justify-between rounded-md border border-green-200 bg-green-50 p-3">
+                    <div className="flex items-center gap-2 text-sm text-green-700">
+                      <Tag className="h-4 w-4" />
+                      Discount code applied
+                    </div>
+
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={handleRemoveDiscount}
+                      disabled={isDiscountActionPending}
+                      className="text-red-500"
+                      aria-label="Remove discount code"
+                    >
+                      {isRemoving ? "..." : <X className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={discountCode}
+                      onChange={(event) => setDiscountCode(event.target.value)}
+                      placeholder="Enter discount code"
+                      disabled={isDiscountActionPending}
+                      className="min-w-0 flex-1 rounded-md border px-3 py-2 text-sm"
+                    />
+
+                    <Button
+                      onClick={handleApplyDiscount}
+                      disabled={isDiscountActionPending || !discountCode.trim()}
+                    >
+                      {isApplying ? "Applying..." : "Apply"}
+                    </Button>
+                  </div>
+                )}
+
+                {discountError && (
+                  <p className="text-sm text-red-600">{discountError}</p>
+                )}
+              </div>
+
+              <div className="border-t" />
+
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-gray-500">Original Price</span>
-                  <span>{formatPrice(originalTotal, currency)}</span>
+                  <span>{formatPrice(originalSubtotal, currency)}</span>
                 </div>
 
-                {discount > 0 && (
+                {itemDiscount > 0 && (
                   <div className="flex justify-between text-green-600">
-                    <span>Cart Discount (10%)</span>
-                    <span>-{formatPrice(discount, currency)}</span>
+                    <span>Item Discount</span>
+                    <span>-{formatPrice(itemDiscount, currency)}</span>
                   </div>
                 )}
+
+                {cart.discountOnTotalPrice &&
+                  cart.discountOnTotalPrice.discountedAmount.centAmount > 0 && (
+                    <div className="flex justify-between text-green-600">
+                      <span>Cart Discount</span>
+                      <span>
+                        -
+                        {formatPrice(
+                          cart.discountOnTotalPrice.discountedAmount.centAmount,
+                          currency,
+                        )}
+                      </span>
+                    </div>
+                  )}
 
                 {cart.taxedPrice && (
                   <>

@@ -34,3 +34,47 @@ export async function fetchCart(cartId:string){
         throw error;
     }
 }
+export async function applyDiscountCode(cartId: string, code: string) {
+  const response = await fetch(
+    `${API_BASE_URL}/carts/${cartId}/discount-codes`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ code }),
+    },
+  );
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(
+      data.message || data.error || "Failed to apply discount code",
+    );
+  }
+
+  return data;
+}
+
+export async function removeDiscountCode(
+  cartId: string,
+  discountCodeId: string,
+) {
+  const response = await fetch(
+    `${API_BASE_URL}/carts/${cartId}/discount-codes/${discountCodeId}`,
+    {
+      method: "DELETE",
+    },
+  );
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(
+      data.message || data.error || "Failed to remove discount code",
+    );
+  }
+
+  return data;
+}

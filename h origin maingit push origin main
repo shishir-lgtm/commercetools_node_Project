@@ -1,0 +1,9 @@
+[33mcommit 32c0d38ed4d9ee06ff500dc4fc2dd799428cbb01[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: shishir-lgtm <shishir@compose.co.in>
+Date:   Thu Dec 17 18:16:25 2026 +0530
+
+    Add project screen recording using Git LFS
+
+ .gitattributes                        | 1 [32m+[m
+ Frontend/20261217-1239-27.5381142.mp4 | 3 [32m+++[m
+ 2 files changed, 4 insertions(+)
